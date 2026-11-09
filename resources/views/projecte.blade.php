@@ -15,6 +15,7 @@
         </a>
         <nav aria-label="Navegació principal">
             <a href="#producte">El producte</a>
+            <a href="#origen">De PHP a Laravel</a>
             <a href="#abast">Abast d’R3</a>
             <a href="#arquitectura">Arquitectura</a>
         </nav>
@@ -27,7 +28,7 @@
                 <h1>Compartim temps,<br><em>multipliquem habilitats.</em></h1>
                 <p class="introduccio">La Roda és una comunitat on les persones oferixen allò que saben fer i usen tokens per demanar ajuda a altres membres.</p>
                 <div class="accions">
-                    <a class="boto boto-primari" href="#abast">Descobrir l’abast</a>
+                    <a class="boto boto-primari" href="#origen">Veure d’on venim</a>
                     <a class="boto boto-secundari" href="{{ route('recorregut', ['nom' => 'Aina']) }}">Seguir una petició Laravel</a>
                 </div>
             </div>
@@ -42,6 +43,61 @@
                 </ol>
                 <p class="nota">Els tokens representen temps compartit, no diners.</p>
             </aside>
+        </section>
+
+        <section id="origen" class="seccio continuitat">
+            <div class="titol-seccio">
+                <div>
+                    <p class="etiqueta">R2 → R3 · El mateix projecte</p>
+                    <h2>D’on venim: La Roda en PHP</h2>
+                </div>
+                <p>No comencem un producte nou: reconstruïm, peça a peça, la pantalla funcional que ja teníem en PHP base.</p>
+            </div>
+
+            {{-- Esta miniatura documenta l'origen PHP, però evita controls que aparenten funcionalitat d'R3M2–R3M5. --}}
+            <div class="graella-continuitat">
+                <figure class="finestra-php">
+                    <figcaption>
+                        <span>Esquema visual de la pantalla PHP</span>
+                        <strong>No funcional</strong>
+                    </figcaption>
+                    <div class="php-capcalera">
+                        <span><b>↻</b> La Roda</span>
+                        <span>Provar com&nbsp; <strong>Aina⌄</strong></span>
+                    </div>
+                    <div class="php-hero">
+                        <div>
+                            <small>PROJECTE DOCENT · PHP</small>
+                            <strong>Compartim temps,<br>multipliquem habilitats.</strong>
+                        </div>
+                        <div class="php-saldo"><span>Saldo d’Aina</span><b>3</b><small>tokens</small></div>
+                    </div>
+                    <div class="php-contingut">
+                        <div class="php-titol"><strong>Servicis disponibles</strong><span>3 habilitats</span></div>
+                        <div class="php-targetes">
+                            <div><span>TECNOLOGIA · 1 TOKEN</span><strong>Posa a punt el teu portàtil</strong><small>Oferix Biel · 60 min</small></div>
+                            <div><span>IDIOMES · 2 TOKENS</span><strong>Conversa en anglés</strong><small>Oferix Clara · 90 min</small></div>
+                        </div>
+                        <div class="php-inferior">
+                            <div><small>LA TEUA APORTACIÓ</small><strong>Què pots compartir?</strong><span>Títol · Descripció · Categoria</span></div>
+                            <div><small>SEGUIMENT</small><strong>Els teus intercanvis</strong><span>Pendent · Marcar completat</span></div>
+                        </div>
+                    </div>
+                </figure>
+
+                <aside class="mapa-migracio" aria-labelledby="titol-mapa-migracio">
+                    <p class="etiqueta">La pantalla marca el recorregut</p>
+                    <h3 id="titol-mapa-migracio">Cada zona es convertix en un microrepte</h3>
+                    <ol>
+                        <li><span>Catàleg de servicis</span><strong>R3M2 · Dades i relacions</strong></li>
+                        <li><span>Què pots compartir?</span><strong>R3M3 · Publicar un servici</strong></li>
+                        <li><span>Els teus intercanvis</span><strong>R3M4 · Cicle de l’intercanvi</strong></li>
+                        <li><span>Selector «Provar com»</span><strong>R3M5 · Autenticació real</strong></li>
+                    </ol>
+                    <a class="enllac-php" href="http://localhost:8085/projectes/banc-temps/public/">Obrir la versió PHP en el port 8085 <span aria-hidden="true">↗</span></a>
+                    <p class="avís-prototip">La miniatura només explica la continuïtat. Les funcions apareixeran quan corresponga en cada branca.</p>
+                </aside>
+            </div>
         </section>
 
         <section id="abast" class="seccio">
