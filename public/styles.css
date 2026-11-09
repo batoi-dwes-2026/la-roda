@@ -9,7 +9,8 @@
 body { margin: 0; }
 a { color: inherit; }
 .capcalera, main, footer { width: min(70rem, calc(100% - 2rem)); margin-inline: auto; }
-.capcalera { padding: 1.25rem 0; }
+.capcalera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; }
+.capcalera nav { display: flex; flex-wrap: wrap; gap: 1rem; }
 .marca { display: inline-flex; gap: .7rem; align-items: center; text-decoration: none; }
 .marca > span:first-child { font-size: 2rem; color: #cc5b3f; }
 .marca strong, .marca small { display: block; }
@@ -19,6 +20,14 @@ a { color: inherit; }
 .hero em { color: #cc5b3f; }
 .etiqueta { color: #806447; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .seccio { padding: 2rem 0 5rem; }
+.boto { display: inline-block; padding: .75rem 1rem; border: 0; border-radius: .65rem; color: white; background: #17352b; font: inherit; font-weight: 750; text-decoration: none; cursor: pointer; }
+.missatge { margin: 1rem 0; padding: 1rem; border-radius: .75rem; }
+.missatge-correcte { color: #174e38; background: #dff4e9; }
+.missatge-error { color: #7c2d21; background: #fde7e2; }
+.seccio-formulari { display: grid; grid-template-columns: minmax(15rem, .8fr) minmax(18rem, 1.2fr); gap: 2rem; }
+.formulari { display: grid; gap: .65rem; padding: 1.25rem; border: 1px solid #d8d2c4; border-radius: 1rem; background: #fffdf7; }
+.formulari input, .formulari textarea, .formulari select { width: 100%; padding: .75rem; border: 1px solid #aaa397; border-radius: .5rem; font: inherit; }
+.formulari textarea { min-height: 9rem; resize: vertical; }
 .titol-seccio { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
 .titol-seccio h2 { margin-top: .25rem; }
 .graella-serveis { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
@@ -34,4 +43,6 @@ footer { padding: 2rem 0; border-top: 1px solid #d8d2c4; color: #60736b; }
 
 @media (max-width: 36rem) {
     .titol-seccio { align-items: start; flex-direction: column; }
+    .capcalera { align-items: start; flex-direction: column; }
+    .seccio-formulari { grid-template-columns: 1fr; }
 }

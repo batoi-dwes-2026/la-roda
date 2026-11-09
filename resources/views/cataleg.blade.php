@@ -7,6 +7,7 @@
         <p class="etiqueta">Comunitat</p>
         <h1>Compartim temps,<br><em>multipliquem habilitats.</em></h1>
         <p>Este catàleg es llig de la base de dades de La Roda.</p>
+        <a class="boto" href="{{ route('serveis.create') }}">Oferir una habilitat</a>
     </section>
 
     <section class="seccio" aria-labelledby="titol-cataleg">

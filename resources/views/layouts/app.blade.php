@@ -12,9 +12,28 @@
             <span aria-hidden="true">↻</span>
             <span><strong>La Roda</strong><small>Banc del Temps</small></span>
         </a>
+        <nav>
+            <a href="{{ route('cataleg') }}">Catàleg</a>
+            <a href="{{ route('serveis.create') }}">Oferir un servici</a>
+        </nav>
     </header>
 
     <main>
+        @if (session('status'))
+            <p class="missatge missatge-correcte" role="status">{{ session('status') }}</p>
+        @endif
+
+        @if ($errors->any())
+            <div class="missatge missatge-error" role="alert">
+                <strong>Revisa el formulari:</strong>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         @yield('content')
     </main>
 
