@@ -39,4 +39,15 @@ class CatalegFlowTest extends TestCase
             ->assertOk()
             ->assertDontSeeText($serveiInactiu->titol);
     }
+
+    public function test_catalogue_escapes_user_provided_service_content(): void
+    {
+        $contingutPerillos = "<script>alert('xss')</script>";
+        Servei::factory()->create(['titol' => $contingutPerillos]);
+
+        $this->get(route('cataleg'))
+            ->assertOk()
+            ->assertSee('&lt;script&gt;', false)
+            ->assertDontSee('<script>', false);
+    }
 }

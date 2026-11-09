@@ -66,6 +66,33 @@ class IntercanviFlowTest extends TestCase
         $this->assertDatabaseCount('intercanvis', 0);
     }
 
+    public function test_member_cannot_request_same_service_twice(): void
+    {
+        [, $sollicitant, $servei] = $this->createExchangeContext();
+        Intercanvi::factory()->create([
+            'servei_id' => $servei->id,
+            'sollicitant_id' => $sollicitant->id,
+        ]);
+
+        $this->actingAs($sollicitant)
+            ->post(route('intercanvis.store', $servei))
+            ->assertSessionHas('error', 'Ja havies sol·licitat este servici.');
+
+        $this->assertDatabaseCount('intercanvis', 1);
+    }
+
+    public function test_member_without_enough_tokens_cannot_request_service(): void
+    {
+        [, $sollicitant, $servei] = $this->createExchangeContext();
+        $sollicitant->forceFill(['saldo_tokens' => 1])->save();
+
+        $this->actingAs($sollicitant)
+            ->post(route('intercanvis.store', $servei))
+            ->assertSessionHas('error', 'No tens prou tokens per a este servici.');
+
+        $this->assertDatabaseCount('intercanvis', 0);
+    }
+
     public function test_non_owner_cannot_complete_exchange_or_move_tokens(): void
     {
         [$oferent, $sollicitant, $servei] = $this->createExchangeContext();
@@ -81,6 +108,24 @@ class IntercanviFlowTest extends TestCase
         $this->assertDatabaseHas('intercanvis', ['id' => $intercanvi->id, 'estat' => 'pendent']);
         $this->assertSame(3, $oferent->fresh()->saldo_tokens);
         $this->assertSame(2, $sollicitant->fresh()->saldo_tokens);
+    }
+
+    public function test_completion_rolls_back_when_requester_no_longer_has_enough_tokens(): void
+    {
+        [$oferent, $sollicitant, $servei] = $this->createExchangeContext();
+        $sollicitant->forceFill(['saldo_tokens' => 1])->save();
+        $intercanvi = Intercanvi::factory()->create([
+            'servei_id' => $servei->id,
+            'sollicitant_id' => $sollicitant->id,
+        ]);
+
+        $this->actingAs($oferent)
+            ->patch(route('intercanvis.complete', $intercanvi))
+            ->assertSessionHas('error', 'La persona sol·licitant ja no té prou tokens.');
+
+        $this->assertDatabaseHas('intercanvis', ['id' => $intercanvi->id, 'estat' => 'pendent']);
+        $this->assertSame(3, $oferent->fresh()->saldo_tokens);
+        $this->assertSame(1, $sollicitant->fresh()->saldo_tokens);
     }
 
     /** @return array{User, User, Servei} */
