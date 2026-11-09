@@ -1,16 +1,17 @@
 # La Roda · Laravel R3
 
-Reconstrucció en Laravel 13 del banc del temps de l'R2. El projecte oferix un
-catàleg server-rendered, publicació de servicis, cicle transaccional dels
-intercanvis, autenticació de sessió i autorització de l'oferent.
+Reconstrucció en Laravel 13 del banc del temps de l'R2. El projecte oferix una
+presentació pròpia, catàleg server-rendered, publicació de servicis, cicle
+transaccional dels intercanvis, autenticació de sessió i autorització de
+l'oferent.
 
 ## Requisits
 
 - PHP 8.3 o superior i Composer, o Docker amb el complement Compose;
 - extensió SQLite quan s'executa localment.
 
-No cal instal·lar Node ni compilar assets: l'estil didàctic es publica des de
-`public/styles.css`.
+No cal instal·lar Node ni compilar assets: els estils didàctics es publiquen des
+de `public/`.
 
 ## Instal·lació local
 
@@ -23,7 +24,9 @@ php artisan migrate:fresh --seed
 php artisan serve --host=0.0.0.0 --port=8086
 ```
 
-Aplicació: <http://localhost:8086/>
+Aplicació: <http://localhost:8086/>. La portada de producte incorporada en R3M1
+es manté en <http://localhost:8086/projecte> i el recorregut tècnic en
+<http://localhost:8086/recorregut?nom=Aina>.
 
 ## Instal·lació amb Docker
 
@@ -39,6 +42,13 @@ docker compose exec laravel.test php artisan migrate:fresh --seed
 ```
 
 Aplicació: <http://localhost:8086/>. Per parar-la: `docker compose down`.
+
+## Portada del producte
+
+`ProjecteController` renderitza `/projecte` sense consultar dades ni simular
+funcionalitat. La pantalla explica el propòsit de La Roda, el sistema de tokens,
+els dos casos d'ús, el pas de PHP base a capes Laravel i el full de ruta inicial.
+El seu botó tècnic enllaça amb `/recorregut`.
 
 ## Usuaris demo
 
