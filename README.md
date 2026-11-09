@@ -1,7 +1,7 @@
-# R3 — recorregut HTTP en Laravel
+# R3M1 — La Roda arranca en Laravel
 
-Este projecte és un exemple funcional per seguir una petició des de l'URL fins
-a la resposta. No implementa la persistència de R3M2.
+Este projecte presenta La Roda i permet seguir una petició des de l'URL fins a
+la resposta. No implementa encara la persistència de R3M2.
 
 ## Provar la ruta
 
@@ -11,18 +11,32 @@ Des d'esta carpeta, arranca el servei Laravel:
 docker compose up -d --build laravel.test
 ```
 
-Obri `http://localhost:<APP_PORT>/recorregut?nom=Aina`. Si no has definit
-`APP_PORT` en `.env`, Compose usa el port 80. El nom és opcional: sense
-paràmetre, la resposta saluda `alumnat`.
+Obri <http://localhost:8086/> per veure la presentació del producte, l'abast i
+el mapa d'arquitectura. La mateixa pàgina queda en `/projecte` perquè els
+microreptes següents puguen dedicar `/` al catàleg. La ruta
+`/recorregut?nom=Aina` conserva la demostració tècnica; el nom és opcional.
 
 La prova de la ruta es pot executar dins del contenidor:
 
 ```bash
-docker compose exec laravel.test php artisan test --compact tests/Feature/RecorregutFlowTest.php
+docker compose exec laravel.test php artisan test --compact tests/Feature/ProjecteFlowTest.php tests/Feature/RecorregutFlowTest.php
 ```
 
 També pots executar-la localment des d'esta carpeta amb
-`php artisan test --compact tests/Feature/RecorregutFlowTest.php`.
+`php artisan test --compact tests/Feature/ProjecteFlowTest.php tests/Feature/RecorregutFlowTest.php`.
+
+## Portada del producte
+
+`ProjecteController` renderitza `projecte.blade.php` sense consultar dades ni
+simular funcionalitat futura. La portada explica:
+
+- el propòsit del banc del temps i el paper dels tokens;
+- els dos casos d'ús acotats: publicar un servici i gestionar un intercanvi;
+- la transformació prevista de PHP base a capes Laravel;
+- l'estat d'R3M1 i les següents fites.
+
+El botó del recorregut enllaça la identitat del producte amb l'evidència tècnica
+de ruta, controlador, servici i Blade.
 
 ## Mapa del recorregut
 
