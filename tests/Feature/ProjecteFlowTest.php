@@ -13,8 +13,12 @@ class ProjecteFlowTest extends TestCase
         $response
             ->assertOk()
             ->assertSeeText('La Roda')
+            ->assertSeeText('D’on venim: La Roda en PHP')
+            ->assertSeeText('Catàleg de servicis')
+            ->assertSeeText('R3M5 · Autenticació real')
             ->assertSeeText('Publicar un servici')
             ->assertSeeText('Gestionar un intercanvi')
+            ->assertSee('http://localhost:8085/projectes/banc-temps/public/', false)
             ->assertSee(route('recorregut', ['nom' => 'Aina']), false);
     }
 }
