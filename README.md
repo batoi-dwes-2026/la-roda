@@ -1,93 +1,103 @@
-# R3 — recorregut HTTP en Laravel
+# La Roda · Laravel R3
 
-Este projecte és un exemple funcional per seguir una petició des de l'URL fins
-a la resposta. No implementa la persistència de R3M2.
+Reconstrucció en Laravel 13 del banc del temps de l'R2. El projecte oferix un
+catàleg server-rendered, publicació de servicis, cicle transaccional dels
+intercanvis, autenticació de sessió i autorització de l'oferent.
 
-## Provar la ruta
+## Requisits
 
-Des d'esta carpeta, arranca el servei Laravel:
+- PHP 8.3 o superior i Composer, o Docker amb el complement Compose;
+- extensió SQLite quan s'executa localment.
+
+No cal instal·lar Node ni compilar assets: l'estil didàctic es publica des de
+`public/styles.css`.
+
+## Instal·lació local
 
 ```bash
+cp .env.example .env
+composer install
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate:fresh --seed
+php artisan serve --host=0.0.0.0 --port=8086
+```
+
+Aplicació: <http://localhost:8086/>
+
+## Instal·lació amb Docker
+
+Composer ha d'estar instal·lat abans del build perquè Sail aporta el runtime:
+
+```bash
+cp .env.example .env
+composer install
+php artisan key:generate
+touch database/database.sqlite
 docker compose up -d --build laravel.test
+docker compose exec laravel.test php artisan migrate:fresh --seed
 ```
 
-Obri `http://localhost:<APP_PORT>/recorregut?nom=Aina`. Si no has definit
-`APP_PORT` en `.env`, Compose usa el port 80. El nom és opcional: sense
-paràmetre, la resposta saluda `alumnat`.
+Aplicació: <http://localhost:8086/>. Per parar-la: `docker compose down`.
 
-La prova de la ruta es pot executar dins del contenidor:
+## Usuaris demo
 
-```bash
-docker compose exec laravel.test php artisan test --compact tests/Feature/RecorregutFlowTest.php
-```
+`php artisan migrate:fresh --seed` recrea estos comptes:
 
-També pots executar-la localment des d'esta carpeta amb
-`php artisan test --compact tests/Feature/RecorregutFlowTest.php`.
+| Nom | Correu | Contrasenya | Saldo inicial |
+| --- | --- | --- | --- |
+| Aina | `aina@example.test` | `demo-password` | 3 |
+| Biel | `biel@example.test` | `demo-password` | 2 |
+| Carla | `carla@example.test` | `demo-password` | 1 |
 
-## Mapa del recorregut
+Són dades didàctiques, no secrets ni comptes personals.
 
-| Pas | Laravel en este exemple | Responsabilitat |
+## Casos d'ús
+
+### Publicar un servici
+
+Inicia sessió, obri `/serveis/nou` i envia títol, descripció, categoria i
+duració. `StoreServeiRequest` valida, `CalculadoraCostServei` assigna el cost i
+Eloquent guarda el servici de la persona autenticada. Una duració de 241 minuts
+permet comprovar l'error visible.
+
+### Gestionar un intercanvi
+
+Sol·licita un servici d'una altra persona. La petició queda pendent sense moure
+tokens. L'oferent inicia sessió i el completa; `GestionaIntercanvis` transferix
+els tokens i canvia l'estat dins d'una transacció. Un altre membre rep 403 per
+la policy.
+
+## Mapa del codi
+
+| Capa | Peces principals | Responsabilitat |
 | --- | --- | --- |
-| Petició | `GET /recorregut?nom=Aina` | El navegador envia la URL i el paràmetre. |
-| Ruta | `routes/web.php` | Associa el mètode i la URL amb el controlador. |
-| Controlador | `app/Http/Controllers/RecorregutController.php` | Valida l'entrada HTTP i coordina la resposta. |
-| Servei | `app/Services/RecorregutService.php` | Genera les dades de resposta; no accedix a cap BBDD. |
-| Model | Cap en este flux | No hi ha una entitat persistent ni una consulta Eloquent. `app/Models/User.php` i les migracions de `users` són part de l'esquelet inicial, no del recorregut. |
-| Vista i resposta | `resources/views/recorregut.blade.php` | Blade genera HTML i Laravel el retorna amb HTTP 200. |
+| Rutes | `routes/web.php` | URLs, noms i middleware `guest`/`auth` |
+| HTTP | `app/Http/Controllers/` | coordinar entrada, operació i resposta |
+| Validació | `app/Http/Requests/StoreServeiRequest.php` | regles i missatges del formulari |
+| Domini | `app/Services/` | cost i cicle transaccional de l'intercanvi |
+| Autorització | `app/Policies/IntercanviPolicy.php` | només l'oferent pot completar |
+| Persistència | `app/Models/`, `database/migrations/` | relacions, esquema i consultes Eloquent |
+| Dades demo | `database/seeders/`, `database/factories/` | escenari reproduïble i dades de prova |
+| Presentació | `resources/views/` | HTML Blade escapat i formularis CSRF |
+| Verificació | `tests/Feature/`, `tests/Unit/` | fluxos, errors, seguretat i regressió |
 
-El contenidor de Laravel resol el servei per injecció de dependències. La vista
-no llig la petició ni consulta dades: rep únicament el resultat del controlador.
-
-## Comparació breu amb Express
-
-El flux conceptual és semblant: petició HTTP, middleware, ruta/handler,
-lògica d'aplicació i resposta. En Express, per exemple:
-
-```js
-app.get('/recorregut', (req, res) => {
-  const nom = typeof req.query.nom === 'string' ? req.query.nom : 'alumnat';
-  res.status(200).json({ missatge: `Hola, ${nom}!` });
-});
-```
-
-Express no imposa una estructura de carpetes ni separa necessàriament el handler
-en un controlador: el projecte decidix si usa fitxers de rutes, controladors,
-serveis o un motor de plantilles. En Laravel, les rutes, els controladors i les
-vistes Blade tenen convencions i ubicacions conegudes; això ajuda a orientar-se,
-però no obliga altres frameworks a copiar-les. `res.json()` retorna JSON;
-l'exemple Laravel retorna HTML amb Blade.
-
-## Llegir acoblaments
-
-En un exercici Flask, seguix també qui registra la ruta, qui carrega el mòdul,
-on es preparen les dades i qui renderitza la plantilla. Per exemple, si un menú
-importa fitxers pel seu nom i una funció de ruta conté alhora dades i
-`render_template`, canviar el menú, el nom del fitxer o la plantilla pot
-afectar més d'una responsabilitat. En este exemple Laravel, la ruta només
-apunta al controlador, i el controlador delega la preparació de dades al servei.
-
-Preguntes útils per a detectar acoblaments:
-
-- Pot canviar la plantilla sense modificar la regla que prepara les dades?
-- Es pot provar el servei sense arrancar un servidor ni una base de dades?
-- La ruta coneix detalls interns del servei o només el controlador?
-- El controlador barreja validació HTTP, regla de negoci i HTML?
-- Un canvi de carpeta o convenció d'un framework s'està assumint com a universal?
-
-## Migracions i càrrega inicial de dades
-
-Laravel ja inclou exemples d'esquema i seeding en
-`database/migrations/0001_01_01_000000_create_users_table.php` i
-`database/seeders/DatabaseSeeder.php`. La migració declara taules amb el
-`Schema Builder`; el seeder crea un usuari de prova amb una factory.
-
-Amb la base de dades de desenvolupament configurada, les ordres són:
+## Proves i format
 
 ```bash
-php artisan migrate
-php artisan db:seed
+php artisan migrate:fresh --seed
+php artisan test --compact
+vendor/bin/pint --dirty --format agent
 ```
 
-Són exemples de les convencions de Laravel, no una decisió d'esquema per al
-domini de R3M2. La ruta `/recorregut` no usa la base de dades i no s'han afegit
-taules, models de domini ni càrregues de dades de reserves.
+PHPUnit usa SQLite en memòria, de manera que la suite no modifica la BBDD de
+desenvolupament.
+
+## Demo, decisions i continuïtat
+
+El [tancament R3M7](../docs/r3m7.md) conté el guió complet, les decisions,
+l'estat migrat/pendent i el backlog d'R4. El primer recurs candidat per a R4 és
+`GET /api/v1/serveis`; encara no està implementat.
+
+La ruta `/recorregut` es conserva com a evidència inicial d'R3M1 i no participa
+en els dos casos d'ús finals.
