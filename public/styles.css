@@ -11,8 +11,8 @@ a { color: inherit; }
 .capcalera, main, footer { width: min(70rem, calc(100% - 2rem)); margin-inline: auto; }
 .capcalera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; }
 .capcalera nav { display: flex; flex-wrap: wrap; gap: 1rem; }
-.selector-usuari { display: flex; align-items: center; gap: .5rem; }
-.selector-usuari select, .selector-usuari button { padding: .45rem; border: 1px solid #aaa397; border-radius: .45rem; background: #fffdf7; font: inherit; }
+.capcalera nav form { margin: 0; }
+.enllac-boto { padding: 0; border: 0; color: inherit; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
 .marca { display: inline-flex; gap: .7rem; align-items: center; text-decoration: none; }
 .marca > span:first-child { font-size: 2rem; color: #cc5b3f; }
 .marca strong, .marca small { display: block; }
@@ -30,6 +30,8 @@ a { color: inherit; }
 .formulari { display: grid; gap: .65rem; padding: 1.25rem; border: 1px solid #d8d2c4; border-radius: 1rem; background: #fffdf7; }
 .formulari input, .formulari textarea, .formulari select { width: 100%; padding: .75rem; border: 1px solid #aaa397; border-radius: .5rem; font: inherit; }
 .formulari textarea { min-height: 9rem; resize: vertical; }
+.camp-casella { display: flex; align-items: center; gap: .5rem; }
+.camp-casella input { width: auto; }
 .titol-seccio { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
 .titol-seccio h2 { margin-top: .25rem; }
 .graella-serveis { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }

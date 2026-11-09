@@ -16,7 +16,7 @@ class IntercanviFlowTest extends TestCase
     {
         [$oferent, $sollicitant, $servei] = $this->createExchangeContext();
 
-        $response = $this->withSession(['demo_user_id' => $sollicitant->id])
+        $response = $this->actingAs($sollicitant)
             ->post(route('intercanvis.store', $servei));
 
         $response
@@ -39,7 +39,7 @@ class IntercanviFlowTest extends TestCase
             'sollicitant_id' => $sollicitant->id,
         ]);
 
-        $response = $this->withSession(['demo_user_id' => $oferent->id])
+        $response = $this->actingAs($oferent)
             ->patch(route('intercanvis.complete', $intercanvi));
 
         $response
@@ -57,7 +57,7 @@ class IntercanviFlowTest extends TestCase
     {
         [$oferent, , $servei] = $this->createExchangeContext();
 
-        $response = $this->withSession(['demo_user_id' => $oferent->id])
+        $response = $this->actingAs($oferent)
             ->post(route('intercanvis.store', $servei));
 
         $response
@@ -74,12 +74,10 @@ class IntercanviFlowTest extends TestCase
             'sollicitant_id' => $sollicitant->id,
         ]);
 
-        $response = $this->withSession(['demo_user_id' => $sollicitant->id])
+        $response = $this->actingAs($sollicitant)
             ->patch(route('intercanvis.complete', $intercanvi));
 
-        $response
-            ->assertRedirect()
-            ->assertSessionHas('error', 'Només qui oferix el servici pot completar-lo.');
+        $response->assertForbidden();
         $this->assertDatabaseHas('intercanvis', ['id' => $intercanvi->id, 'estat' => 'pendent']);
         $this->assertSame(3, $oferent->fresh()->saldo_tokens);
         $this->assertSame(2, $sollicitant->fresh()->saldo_tokens);

@@ -14,8 +14,7 @@ class StoreServeiRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // R3M3 encara usa el membre demo; R3M5 substituirà este límit per auth.
-        return true;
+        return $this->user() !== null;
     }
 
     /**

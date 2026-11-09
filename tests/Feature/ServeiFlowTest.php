@@ -12,9 +12,9 @@ class ServeiFlowTest extends TestCase
 
     public function test_valid_form_publishes_service_and_redirects_to_catalogue(): void
     {
-        $this->createDemoOfferer();
+        $oferent = $this->createDemoOfferer();
 
-        $response = $this->post(route('serveis.store'), [
+        $response = $this->actingAs($oferent)->post(route('serveis.store'), [
             'titol' => 'Taller de pa casolà',
             'descripcio' => 'Prepararem una massa senzilla i aprendrem a controlar la fermentació.',
             'categoria' => 'benestar',
@@ -34,14 +34,16 @@ class ServeiFlowTest extends TestCase
 
     public function test_invalid_duration_returns_visible_error_and_does_not_publish(): void
     {
-        $this->createDemoOfferer();
+        $oferent = $this->createDemoOfferer();
 
-        $response = $this->from(route('serveis.create'))->post(route('serveis.store'), [
-            'titol' => 'Taller de pa casolà',
-            'descripcio' => 'Prepararem una massa senzilla i aprendrem a controlar la fermentació.',
-            'categoria' => 'benestar',
-            'duracio_minuts' => 241,
-        ]);
+        $response = $this->actingAs($oferent)
+            ->from(route('serveis.create'))
+            ->post(route('serveis.store'), [
+                'titol' => 'Taller de pa casolà',
+                'descripcio' => 'Prepararem una massa senzilla i aprendrem a controlar la fermentació.',
+                'categoria' => 'benestar',
+                'duracio_minuts' => 241,
+            ]);
 
         $response
             ->assertRedirect(route('serveis.create'))

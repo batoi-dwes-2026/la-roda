@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreServeiRequest;
 use App\Models\Servei;
 use App\Services\CalculadoraCostServei;
-use App\Services\ContextMembreDemo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -19,7 +18,6 @@ class ServeiController extends Controller
     public function store(
         StoreServeiRequest $request,
         CalculadoraCostServei $calculadoraCost,
-        ContextMembreDemo $contextMembre,
     ): RedirectResponse {
         $dades = $request->safe()->only([
             'titol',
@@ -29,7 +27,7 @@ class ServeiController extends Controller
         ]);
         $dades['cost_tokens'] = $calculadoraCost->calcular((int) $dades['duracio_minuts']);
 
-        $contextMembre->actual($request)->serveis()->create($dades);
+        $request->user()->serveis()->create($dades);
 
         return redirect()
             ->route('cataleg')
