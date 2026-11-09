@@ -11,6 +11,8 @@ a { color: inherit; }
 .capcalera, main, footer { width: min(70rem, calc(100% - 2rem)); margin-inline: auto; }
 .capcalera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; }
 .capcalera nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+.selector-usuari { display: flex; align-items: center; gap: .5rem; }
+.selector-usuari select, .selector-usuari button { padding: .45rem; border: 1px solid #aaa397; border-radius: .45rem; background: #fffdf7; font: inherit; }
 .marca { display: inline-flex; gap: .7rem; align-items: center; text-decoration: none; }
 .marca > span:first-child { font-size: 2rem; color: #cc5b3f; }
 .marca strong, .marca small { display: block; }
@@ -38,6 +40,12 @@ a { color: inherit; }
 .targeta-servei dl { margin: 1.2rem 0 0; }
 .targeta-servei dt { color: #60736b; }
 .targeta-servei dd { margin: 0; font-weight: 700; }
+.estat-targeta { color: #806447; font-weight: 700; }
+.llista-intercanvis { display: grid; gap: .75rem; }
+.llista-intercanvis article { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border: 1px solid #d8d2c4; border-radius: .8rem; background: #fffdf7; }
+.llista-intercanvis h3 { margin: .25rem 0; }
+.llista-intercanvis p { margin: 0; }
+.estat { color: #806447; font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .buit { padding: 2rem; border: 1px dashed #aaa; border-radius: 1rem; }
 footer { padding: 2rem 0; border-top: 1px solid #d8d2c4; color: #60736b; }
 

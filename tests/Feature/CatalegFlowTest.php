@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Servei;
+use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
@@ -25,6 +26,10 @@ class CatalegFlowTest extends TestCase
 
     public function test_inactive_services_are_not_shown_in_the_catalogue(): void
     {
+        User::factory()->create([
+            'name' => 'Aina',
+            'email' => 'aina@example.test',
+        ]);
         $serveiInactiu = Servei::factory()->create([
             'titol' => 'Servici privat',
             'actiu' => false,

@@ -7,6 +7,7 @@
         <p class="etiqueta">Comunitat</p>
         <h1>Compartim temps,<br><em>multipliquem habilitats.</em></h1>
         <p>Este catàleg es llig de la base de dades de La Roda.</p>
+        <p><strong>{{ $membreActual->name }}</strong> té {{ $membreActual->saldo_tokens }} tokens disponibles.</p>
         <a class="boto" href="{{ route('serveis.create') }}">Oferir una habilitat</a>
     </section>
 
@@ -32,9 +33,60 @@
                         <div><dt>Oferix</dt><dd>{{ $servei->oferent->name }}</dd></div>
                         <div><dt>Duració</dt><dd>{{ $servei->duracio_minuts }} min</dd></div>
                     </dl>
+
+                    @if ($servei->user_id === $membreActual->id)
+                        <p class="estat-targeta">Este servici és teu.</p>
+                    @elseif ($servei->intercanvis->isNotEmpty())
+                        <p class="estat-targeta">Ja l’has sol·licitat.</p>
+                    @elseif ($membreActual->saldo_tokens < $servei->cost_tokens)
+                        <p class="estat-targeta">No tens prou tokens.</p>
+                    @else
+                        <form method="post" action="{{ route('intercanvis.store', $servei) }}">
+                            @csrf
+                            <button class="boto" type="submit">Sol·licitar servici</button>
+                        </form>
+                    @endif
                 </article>
             @empty
                 <p class="buit">Encara no hi ha servicis actius.</p>
+            @endforelse
+        </div>
+    </section>
+
+    <section class="seccio" aria-labelledby="titol-intercanvis">
+        <div class="titol-seccio">
+            <div>
+                <p class="etiqueta">Seguiment</p>
+                <h2 id="titol-intercanvis">Intercanvis de {{ $membreActual->name }}</h2>
+            </div>
+        </div>
+
+        <div class="llista-intercanvis">
+            @forelse ($intercanvis as $intercanvi)
+                <article>
+                    <div>
+                        <span class="estat">{{ $intercanvi->estat }}</span>
+                        <h3>{{ $intercanvi->servei->titol }}</h3>
+                        <p>
+                            @if ($intercanvi->servei->user_id === $membreActual->id)
+                                Ho sol·licita {{ $intercanvi->sollicitant->name }}
+                            @else
+                                Ho oferix {{ $intercanvi->servei->oferent->name }}
+                            @endif
+                            · {{ $intercanvi->servei->cost_tokens }} tokens
+                        </p>
+                    </div>
+
+                    @if ($intercanvi->servei->user_id === $membreActual->id && $intercanvi->estat === 'pendent')
+                        <form method="post" action="{{ route('intercanvis.complete', $intercanvi) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button class="boto" type="submit">Marcar completat</button>
+                        </form>
+                    @endif
+                </article>
+            @empty
+                <p class="buit">Encara no participes en cap intercanvi.</p>
             @endforelse
         </div>
     </section>

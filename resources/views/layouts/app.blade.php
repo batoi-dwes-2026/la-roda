@@ -16,11 +16,34 @@
             <a href="{{ route('cataleg') }}">Catàleg</a>
             <a href="{{ route('serveis.create') }}">Oferir un servici</a>
         </nav>
+        @isset($usuarisDemo)
+            <form class="selector-usuari" method="post" action="{{ route('demo.membres.update', $membreActual) }}" data-demo-user-form>
+                @csrf
+                <label for="membre_demo">Provar com</label>
+                <select id="membre_demo" data-demo-user-select>
+                    @foreach ($usuarisDemo as $membreDemo)
+                        <option value="{{ route('demo.membres.update', $membreDemo) }}" @selected($membreDemo->is($membreActual))>
+                            {{ $membreDemo->name }} · {{ $membreDemo->saldo_tokens }} tokens
+                        </option>
+                    @endforeach
+                </select>
+                <button type="submit">Canviar</button>
+            </form>
+            <script>
+                document.querySelector('[data-demo-user-form]').addEventListener('submit', (event) => {
+                    event.currentTarget.action = document.querySelector('[data-demo-user-select]').value;
+                });
+            </script>
+        @endisset
     </header>
 
     <main>
         @if (session('status'))
             <p class="missatge missatge-correcte" role="status">{{ session('status') }}</p>
+        @endif
+
+        @if (session('error'))
+            <p class="missatge missatge-error" role="alert">{{ session('error') }}</p>
         @endif
 
         @if ($errors->any())
