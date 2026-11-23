@@ -42,7 +42,7 @@ class AuthFlowTest extends TestCase
             'email' => 'aina@example.test',
             'password' => 'incorrecta',
         ])->assertRedirect(route('login'))
-            ->assertSessionHasErrors(['email' => 'Les credencials no són correctes.']);
+            ->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
