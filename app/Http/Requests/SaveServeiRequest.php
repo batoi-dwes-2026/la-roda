@@ -7,14 +7,21 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreServeiRequest extends FormRequest
+class SaveServeiRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        $user = $this->user();
+        $servei = $this->route('servei');
+
+        if ($user === null) {
+            return false;
+        }
+
+        return ! $servei instanceof Servei || $user->can('update', $servei);
     }
 
     /**

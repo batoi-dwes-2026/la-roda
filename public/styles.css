@@ -23,6 +23,9 @@ a { color: inherit; }
 .etiqueta { color: #806447; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .seccio { padding: 2rem 0 5rem; }
 .boto { display: inline-block; padding: .75rem 1rem; border: 0; border-radius: .65rem; color: white; background: #17352b; font: inherit; font-weight: 750; text-decoration: none; cursor: pointer; }
+.boto-secundari { color: #17352b; background: #e5eee9; }
+.boto-perill { background: #9f3a2c; }
+.accions-targeta { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 .missatge { margin: 1rem 0; padding: 1rem; border-radius: .75rem; }
 .missatge-correcte { color: #174e38; background: #dff4e9; }
 .missatge-error { color: #7c2d21; background: #fde7e2; }
