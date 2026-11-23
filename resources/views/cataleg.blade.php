@@ -40,26 +40,30 @@
                     </dl>
 
                     @auth
-                        @if ($servei->user_id === $membreActual->id)
+                        @can('update', $servei)
                             <p class="estat-targeta">Este servici és teu.</p>
                             <div class="accions-targeta">
                                 <a class="boto boto-secundari" href="{{ route('serveis.edit', $servei) }}">Editar</a>
-                                <form method="post" action="{{ route('serveis.destroy', $servei) }}">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="boto boto-perill" type="submit">Eliminar</button>
-                                </form>
+                                @can('delete', $servei)
+                                    <form method="post" action="{{ route('serveis.destroy', $servei) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="boto boto-perill" type="submit">Eliminar</button>
+                                    </form>
+                                @endcan
                             </div>
-                        @elseif ($servei->intercanvis->isNotEmpty())
-                            <p class="estat-targeta">Ja l’has sol·licitat.</p>
-                        @elseif ($membreActual->saldo_tokens < $servei->cost_tokens)
-                            <p class="estat-targeta">No tens prou tokens.</p>
                         @else
-                            <form method="post" action="{{ route('intercanvis.store', $servei) }}">
-                                @csrf
-                                <button class="boto" type="submit">Sol·licitar servici</button>
-                            </form>
-                        @endif
+                            @if ($servei->intercanvis->isNotEmpty())
+                                <p class="estat-targeta">Ja l’has sol·licitat.</p>
+                            @elseif ($membreActual->saldo_tokens < $servei->cost_tokens)
+                                <p class="estat-targeta">No tens prou tokens.</p>
+                            @else
+                                <form method="post" action="{{ route('intercanvis.store', $servei) }}">
+                                    @csrf
+                                    <button class="boto" type="submit">Sol·licitar servici</button>
+                                </form>
+                            @endif
+                        @endcan
                     @endauth
                 </article>
             @empty
@@ -93,12 +97,14 @@
                         </p>
                     </div>
 
-                    @if ($intercanvi->servei->user_id === $membreActual->id && $intercanvi->estat === 'pendent')
-                        <form method="post" action="{{ route('intercanvis.complete', $intercanvi) }}">
-                            @csrf
-                            @method('PATCH')
-                            <button class="boto" type="submit">Marcar completat</button>
-                        </form>
+                    @if ($intercanvi->estat === 'pendent')
+                        @can('complete', $intercanvi)
+                            <form method="post" action="{{ route('intercanvis.complete', $intercanvi) }}">
+                                @csrf
+                                @method('PATCH')
+                                <button class="boto" type="submit">Marcar completat</button>
+                            </form>
+                        @endcan
                     @endif
                 </article>
             @empty
