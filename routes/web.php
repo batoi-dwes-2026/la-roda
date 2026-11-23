@@ -22,6 +22,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/serveis/nou', [ServeiController::class, 'create'])->name('serveis.create');
     Route::post('/serveis', [ServeiController::class, 'store'])->name('serveis.store');
+    Route::get('/serveis/{servei}/editar', [ServeiController::class, 'edit'])->name('serveis.edit');
+    Route::put('/serveis/{servei}', [ServeiController::class, 'update'])->name('serveis.update');
+    Route::delete('/serveis/{servei}', [ServeiController::class, 'destroy'])->name('serveis.destroy');
     Route::post('/serveis/{servei}/intercanvis', [IntercanviController::class, 'store'])->name('intercanvis.store');
     Route::patch('/intercanvis/{intercanvi}/completar', [IntercanviController::class, 'complete'])->name('intercanvis.complete');
 });

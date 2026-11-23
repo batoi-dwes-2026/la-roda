@@ -42,6 +42,14 @@
                     @auth
                         @if ($servei->user_id === $membreActual->id)
                             <p class="estat-targeta">Este servici és teu.</p>
+                            <div class="accions-targeta">
+                                <a class="boto boto-secundari" href="{{ route('serveis.edit', $servei) }}">Editar</a>
+                                <form method="post" action="{{ route('serveis.destroy', $servei) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="boto boto-perill" type="submit">Eliminar</button>
+                                </form>
+                            </div>
                         @elseif ($servei->intercanvis->isNotEmpty())
                             <p class="estat-targeta">Ja l’has sol·licitat.</p>
                         @elseif ($membreActual->saldo_tokens < $servei->cost_tokens)
