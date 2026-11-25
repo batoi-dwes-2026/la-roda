@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\IntercanviCompletat;
 use App\Models\Intercanvi;
 use App\Models\Servei;
 use App\Models\User;
@@ -71,7 +72,10 @@ class GestionaIntercanvis
                 'completat_at' => now(),
             ]);
 
-            return $intercanviBloquejat->refresh();
+            $intercanviCompletat = $intercanviBloquejat->refresh();
+            event(new IntercanviCompletat($intercanviCompletat));
+
+            return $intercanviCompletat;
         });
     }
 }

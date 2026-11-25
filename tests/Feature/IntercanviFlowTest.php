@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Mail\AvisIntercanviCompletat;
 use App\Models\Intercanvi;
 use App\Models\Servei;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class IntercanviFlowTest extends TestCase
@@ -33,6 +35,8 @@ class IntercanviFlowTest extends TestCase
 
     public function test_offer_owner_completes_exchange_and_transfers_tokens_atomically(): void
     {
+        Mail::fake();
+
         [$oferent, $sollicitant, $servei] = $this->createExchangeContext();
         $intercanvi = Intercanvi::factory()->create([
             'servei_id' => $servei->id,
@@ -51,6 +55,9 @@ class IntercanviFlowTest extends TestCase
         ]);
         $this->assertSame(5, $oferent->fresh()->saldo_tokens);
         $this->assertSame(0, $sollicitant->fresh()->saldo_tokens);
+
+        Mail::assertSentCount(1);
+        Mail::assertSent(AvisIntercanviCompletat::class, $sollicitant->email);
     }
 
     public function test_member_cannot_request_own_service(): void
@@ -95,6 +102,8 @@ class IntercanviFlowTest extends TestCase
 
     public function test_non_owner_cannot_complete_exchange_or_move_tokens(): void
     {
+        Mail::fake();
+
         [$oferent, $sollicitant, $servei] = $this->createExchangeContext();
         $intercanvi = Intercanvi::factory()->create([
             'servei_id' => $servei->id,
@@ -108,10 +117,14 @@ class IntercanviFlowTest extends TestCase
         $this->assertDatabaseHas('intercanvis', ['id' => $intercanvi->id, 'estat' => 'pendent']);
         $this->assertSame(3, $oferent->fresh()->saldo_tokens);
         $this->assertSame(2, $sollicitant->fresh()->saldo_tokens);
+
+        Mail::assertNothingSent();
     }
 
     public function test_completion_rolls_back_when_requester_no_longer_has_enough_tokens(): void
     {
+        Mail::fake();
+
         [$oferent, $sollicitant, $servei] = $this->createExchangeContext();
         $sollicitant->forceFill(['saldo_tokens' => 1])->save();
         $intercanvi = Intercanvi::factory()->create([
@@ -126,6 +139,8 @@ class IntercanviFlowTest extends TestCase
         $this->assertDatabaseHas('intercanvis', ['id' => $intercanvi->id, 'estat' => 'pendent']);
         $this->assertSame(3, $oferent->fresh()->saldo_tokens);
         $this->assertSame(1, $sollicitant->fresh()->saldo_tokens);
+
+        Mail::assertNothingSent();
     }
 
     /** @return array{User, User, Servei} */
