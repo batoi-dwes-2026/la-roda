@@ -1,6 +1,7 @@
 @props([
     'action',
     'categories',
+    'idioma' => 'ca',
     'method' => 'POST',
     'servei' => null,
     'submitLabel',
@@ -12,21 +13,21 @@
         @method($method)
     @endif
 
-    <label for="titol">Títol del servici</label>
+    <label for="titol">{{ __('serveis.titol', locale: $idioma) }}</label>
     <input id="titol" name="titol" maxlength="80" required value="{{ old('titol', $servei?->titol) }}">
 
-    <label for="descripcio">Descripció</label>
+    <label for="descripcio">{{ __('serveis.descripcio', locale: $idioma) }}</label>
     <textarea id="descripcio" name="descripcio" maxlength="500" required>{{ old('descripcio', $servei?->descripcio) }}</textarea>
 
-    <label for="categoria">Categoria</label>
+    <label for="categoria">{{ __('serveis.categoria', locale: $idioma) }}</label>
     <select id="categoria" name="categoria" required>
-        <option value="">Selecciona</option>
-        @foreach ($categories as $valor => $etiqueta)
-            <option value="{{ $valor }}" @selected(old('categoria', $servei?->categoria) === $valor)>{{ $etiqueta }}</option>
+        <option value="">{{ __('serveis.selecciona', locale: $idioma) }}</option>
+        @foreach (array_keys($categories) as $valor)
+            <option value="{{ $valor }}" @selected(old('categoria', $servei?->categoria) === $valor)>{{ __('serveis.categories.'.$valor, locale: $idioma) }}</option>
         @endforeach
     </select>
 
-    <label for="duracio_minuts">Duració aproximada</label>
+    <label for="duracio_minuts">{{ __('serveis.duracio', locale: $idioma) }}</label>
     <input
         id="duracio_minuts"
         name="duracio_minuts"

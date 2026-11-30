@@ -56,6 +56,65 @@ class ServeiFlowTest extends TestCase
         $this->assertDatabaseCount('serveis', 0);
     }
 
+    public function test_spanish_creation_form_passes_the_locale_to_the_submission(): void
+    {
+        $oferent = $this->createDemoOfferer();
+
+        $this->actingAs($oferent)
+            ->get(route('serveis.create', ['lang' => 'es']))
+            ->assertOk()
+            ->assertSeeText('¿Qué puedes compartir?')
+            ->assertSeeText('Título del servicio')
+            ->assertSeeText('Publicar servicio')
+            ->assertSee(route('serveis.store', ['lang' => 'es']), false);
+    }
+
+    public function test_unsupported_creation_locale_falls_back_to_valencian(): void
+    {
+        $oferent = $this->createDemoOfferer();
+
+        $this->actingAs($oferent)
+            ->get(route('serveis.create', ['lang' => 'de']))
+            ->assertOk()
+            ->assertSeeText('Què pots compartir?')
+            ->assertSeeText('Publicar servici');
+    }
+
+    public function test_spanish_validation_displays_the_error_and_does_not_publish(): void
+    {
+        $oferent = $this->createDemoOfferer();
+        $payload = $this->validServicePayload();
+        $payload['duracio_minuts'] = 241;
+
+        $this->actingAs($oferent)
+            ->from(route('serveis.create', ['lang' => 'es']))
+            ->followingRedirects()
+            ->post(route('serveis.store', ['lang' => 'es']), $payload)
+            ->assertOk()
+            ->assertSeeText('La duración máxima es de 240 minutos.')
+            ->assertSeeText('Publicar servicio');
+
+        $this->assertDatabaseCount('serveis', 0);
+    }
+
+    public function test_spanish_submission_displays_confirmation_and_persists_the_same_values(): void
+    {
+        $oferent = $this->createDemoOfferer();
+
+        $this->actingAs($oferent)
+            ->followingRedirects()
+            ->post(route('serveis.store', ['lang' => 'es']), $this->validServicePayload())
+            ->assertOk()
+            ->assertSeeText('El servicio se ha publicado correctamente.');
+
+        $this->assertDatabaseHas('serveis', [
+            'titol' => 'Taller avançat de pa',
+            'categoria' => 'benestar',
+            'duracio_minuts' => 120,
+            'cost_tokens' => 2,
+        ]);
+    }
+
     public function test_creation_and_editing_pages_render_the_shared_service_form(): void
     {
         $oferent = $this->createDemoOfferer();

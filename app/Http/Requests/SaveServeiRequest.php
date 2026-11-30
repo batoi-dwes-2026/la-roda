@@ -42,19 +42,8 @@ class SaveServeiRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return [
-            'titol.required' => 'Indica un títol per al servici.',
-            'titol.max' => 'El títol no pot superar els 80 caràcters.',
-            'descripcio.required' => 'Explica en què consistix el servici.',
-            'descripcio.min' => 'La descripció ha de tindre almenys 20 caràcters.',
-            'descripcio.max' => 'La descripció no pot superar els 500 caràcters.',
-            'categoria.required' => 'Selecciona una categoria.',
-            'categoria.in' => 'La categoria seleccionada no és vàlida.',
-            'duracio_minuts.required' => 'Indica la duració aproximada.',
-            'duracio_minuts.integer' => 'La duració ha de ser un nombre enter de minuts.',
-            'duracio_minuts.min' => 'La duració mínima és de 15 minuts.',
-            'duracio_minuts.max' => 'La duració màxima és de 240 minuts.',
-            'duracio_minuts.multiple_of' => 'La duració ha d’avançar en blocs de 15 minuts.',
-        ];
+        $idioma = $this->routeIs('serveis.store') ? app()->getLocale() : 'ca';
+
+        return __('serveis.validacio', locale: $idioma);
     }
 }

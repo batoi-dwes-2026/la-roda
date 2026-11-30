@@ -34,7 +34,8 @@ class ServeiController extends Controller
 
         return redirect()
             ->route('cataleg')
-            ->with('status', 'El servici s’ha publicat correctament.');
+            ->with('status', __('serveis.publicat'))
+            ->with('status_locale', app()->getLocale());
     }
 
     public function edit(Servei $servei): View

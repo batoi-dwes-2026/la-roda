@@ -1,9 +1,10 @@
 <!doctype html>
+@php($idiomaFormulari = request()->routeIs('serveis.create') ? app()->getLocale() : 'ca')
 <html lang="ca">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'La Roda · Banc del Temps')</title>
+    <title lang="{{ $idiomaFormulari }}">@yield('title', 'La Roda · Banc del Temps')</title>
     <link rel="stylesheet" href="{{ asset('styles.css') }}">
 </head>
 <body>
@@ -28,7 +29,7 @@
 
     <main>
         @if (session('status'))
-            <p class="missatge missatge-correcte" role="status">{{ session('status') }}</p>
+            <p class="missatge missatge-correcte" role="status" lang="{{ session('status_locale', 'ca') }}">{{ session('status') }}</p>
         @endif
 
         @if (session('error'))
@@ -36,8 +37,8 @@
         @endif
 
         @if ($errors->any())
-            <div class="missatge missatge-error" role="alert">
-                <strong>Revisa el formulari:</strong>
+            <div class="missatge missatge-error" role="alert" lang="{{ $idiomaFormulari }}">
+                <strong>{{ __('serveis.revisa', locale: $idiomaFormulari) }}</strong>
                 <ul>
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
