@@ -1,19 +1,20 @@
 @extends('layouts.app')
 
-@section('title', 'Oferir un servici · La Roda')
+@section('title', __('serveis.titol_pagina'))
 
 @section('content')
-    <section class="seccio seccio-formulari" aria-labelledby="titol-formulari">
+    <section class="seccio seccio-formulari" aria-labelledby="titol-formulari" lang="{{ app()->getLocale() }}">
         <div>
-            <p class="etiqueta">La teua aportació</p>
-            <h1 id="titol-formulari">Què pots compartir?</h1>
-            <p>La duració determina el cost: fins a 60 minuts, 1 token; fins a 120, 2; i fins a 240, 3.</p>
+            <p class="etiqueta">{{ __('serveis.aportacio') }}</p>
+            <h1 id="titol-formulari">{{ __('serveis.encapcalament') }}</h1>
+            <p>{{ __('serveis.ajuda_duracio') }}</p>
         </div>
 
         <x-servei-formulari
             :action="route('serveis.store')"
             :categories="$categories"
-            submit-label="Publicar servici"
+            :idioma="app()->getLocale()"
+            :submit-label="__('serveis.publicar')"
         />
     </section>
 @endsection
