@@ -56,7 +56,7 @@ class ServeiFlowTest extends TestCase
         $this->assertDatabaseCount('serveis', 0);
     }
 
-    public function test_spanish_creation_form_passes_the_locale_to_the_submission(): void
+    public function test_spanish_creation_form_renders_localized_fields(): void
     {
         $oferent = $this->createDemoOfferer();
 
@@ -66,7 +66,7 @@ class ServeiFlowTest extends TestCase
             ->assertSeeText('¿Qué puedes compartir?')
             ->assertSeeText('Título del servicio')
             ->assertSeeText('Publicar servicio')
-            ->assertSee(route('serveis.store', ['lang' => 'es']), false);
+            ->assertSee('action="'.route('serveis.store').'"', false);
     }
 
     public function test_unsupported_creation_locale_falls_back_to_valencian(): void
@@ -80,6 +80,42 @@ class ServeiFlowTest extends TestCase
             ->assertSeeText('Publicar servici');
     }
 
+    public function test_creation_form_remembers_the_selected_language_without_a_query_parameter(): void
+    {
+        $oferent = $this->createDemoOfferer();
+        $this->actingAs($oferent)
+            ->get(route('serveis.create', ['lang' => 'es']))
+            ->assertOk();
+
+        $this->get(route('serveis.create'))
+            ->assertOk()
+            ->assertSeeText('Publicar servicio');
+    }
+
+    public function test_unsupported_language_does_not_replace_the_session_preference(): void
+    {
+        $oferent = $this->createDemoOfferer();
+
+        $this->actingAs($oferent)
+            ->withSession(['idioma_serveis' => 'es'])
+            ->get(route('serveis.create', ['lang' => 'de']))
+            ->assertOk()
+            ->assertSeeText('Publicar servicio')
+            ->assertSessionHas('idioma_serveis', 'es');
+    }
+
+    public function test_selecting_valencian_replaces_the_spanish_preference(): void
+    {
+        $oferent = $this->createDemoOfferer();
+
+        $this->actingAs($oferent)
+            ->withSession(['idioma_serveis' => 'es'])
+            ->get(route('serveis.create', ['lang' => 'ca']))
+            ->assertOk()
+            ->assertSeeText('Publicar servici')
+            ->assertSessionHas('idioma_serveis', 'ca');
+    }
+
     public function test_spanish_validation_displays_the_error_and_does_not_publish(): void
     {
         $oferent = $this->createDemoOfferer();
@@ -87,9 +123,10 @@ class ServeiFlowTest extends TestCase
         $payload['duracio_minuts'] = 241;
 
         $this->actingAs($oferent)
-            ->from(route('serveis.create', ['lang' => 'es']))
+            ->withSession(['idioma_serveis' => 'es'])
+            ->from(route('serveis.create'))
             ->followingRedirects()
-            ->post(route('serveis.store', ['lang' => 'es']), $payload)
+            ->post(route('serveis.store'), $payload)
             ->assertOk()
             ->assertSeeText('La duración máxima es de 240 minutos.')
             ->assertSeeText('Publicar servicio');
@@ -102,8 +139,9 @@ class ServeiFlowTest extends TestCase
         $oferent = $this->createDemoOfferer();
 
         $this->actingAs($oferent)
+            ->withSession(['idioma_serveis' => 'es'])
             ->followingRedirects()
-            ->post(route('serveis.store', ['lang' => 'es']), $this->validServicePayload())
+            ->post(route('serveis.store'), $this->validServicePayload())
             ->assertOk()
             ->assertSeeText('El servicio se ha publicado correctamente.');
 

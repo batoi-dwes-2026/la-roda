@@ -11,7 +11,7 @@
         </div>
 
         <x-servei-formulari
-            :action="route('serveis.store', ['lang' => app()->getLocale()])"
+            :action="route('serveis.store')"
             :categories="$categories"
             :idioma="app()->getLocale()"
             :submit-label="__('serveis.publicar')"

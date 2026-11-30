@@ -16,10 +16,16 @@ class SeleccionaIdiomaServei
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $idioma = $request->query('lang') === 'es' ? 'es' : 'ca';
+        $idiomaSollicitat = $request->query('lang');
+        $sessio = $request->session();
+
+        if (in_array($idiomaSollicitat, ['ca', 'es'], true)) {
+            $sessio->put('idioma_serveis', $idiomaSollicitat);
+        }
+
         $idiomaAnterior = App::currentLocale();
 
-        App::setLocale($idioma);
+        App::setLocale($sessio->get('idioma_serveis', 'ca'));
 
         try {
             return $next($request);
