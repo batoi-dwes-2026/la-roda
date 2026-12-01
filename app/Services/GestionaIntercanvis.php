@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Services;
+
+use App\Events\IntercanviCompletat;
+use App\Models\Intercanvi;
+use App\Models\Servei;
+use App\Models\User;
+use DomainException;
+use Illuminate\Support\Facades\DB;
+
+class GestionaIntercanvis
+{
+    /**
+     * Crea una sol·licitud pendent sense moure encara cap token.
+     */
+    public function sollicitar(Servei $servei, User $sollicitant): Intercanvi
+    {
+        if (! $servei->actiu) {
+            throw new DomainException('El servici no està disponible.');
+        }
+
+        if ($servei->user_id === $sollicitant->id) {
+            throw new DomainException('No pots sol·licitar el teu propi servici.');
+        }
+
+        if ($sollicitant->saldo_tokens < $servei->cost_tokens) {
+            throw new DomainException('No tens prou tokens per a este servici.');
+        }
+
+        if ($servei->intercanvis()->whereBelongsTo($sollicitant, 'sollicitant')->exists()) {
+            throw new DomainException('Ja havies sol·licitat este servici.');
+        }
+
+        return $servei->intercanvis()->create([
+            'sollicitant_id' => $sollicitant->id,
+        ]);
+    }
+
+    /**
+     * Completa l'intercanvi i transferix els tokens com una única operació.
+     */
+    public function completar(Intercanvi $intercanvi, User $membreActual): Intercanvi
+    {
+        return DB::transaction(function () use ($intercanvi, $membreActual): Intercanvi {
+            $intercanviBloquejat = Intercanvi::query()
+                ->with('servei')
+                ->lockForUpdate()
+                ->findOrFail($intercanvi->id);
+
+            if ($intercanviBloquejat->estat !== 'pendent') {
+                throw new DomainException('L’intercanvi no està pendent.');
+            }
+
+            if ($intercanviBloquejat->servei->user_id !== $membreActual->id) {
+                throw new DomainException('Només qui oferix el servici pot completar-lo.');
+            }
+
+            $cost = $intercanviBloquejat->servei->cost_tokens;
+            $tokensRestats = User::query()
+                ->whereKey($intercanviBloquejat->sollicitant_id)
+                ->where('saldo_tokens', '>=', $cost)
+                ->decrement('saldo_tokens', $cost);
+
+            if ($tokensRestats !== 1) {
+                throw new DomainException('La persona sol·licitant ja no té prou tokens.');
+            }
+
+            User::query()->whereKey($membreActual->id)->increment('saldo_tokens', $cost);
+            $intercanviBloquejat->update([
+                'estat' => 'completat',
+                'completat_at' => now(),
+            ]);
+
+            $intercanviCompletat = $intercanviBloquejat->refresh();
+            event(new IntercanviCompletat($intercanviCompletat));
+
+            return $intercanviCompletat;
+        });
+    }
+}

@@ -1,0 +1,113 @@
+# La Roda
+
+Reconstrucció en Laravel 13 del banc del temps de l'R2. El projecte oferix una
+presentació pròpia, catàleg server-rendered, publicació de servicis, cicle
+transaccional dels intercanvis, autenticació de sessió i autorització de
+l'oferent.
+
+## Requisits
+
+- PHP 8.3 o superior i Composer, o Docker amb el complement Compose;
+- extensió SQLite quan s'executa localment.
+
+No cal instal·lar Node ni compilar assets: els estils didàctics es publiquen des
+de `public/`.
+
+## Instal·lació local
+
+```bash
+cp .env.example .env
+composer install
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate:fresh --seed
+php artisan serve --host=0.0.0.0 --port=8086
+```
+
+Aplicació: <http://localhost:8086/>. La portada de producte incorporada en R3M1
+es manté en <http://localhost:8086/projecte> i el recorregut tècnic en
+<http://localhost:8086/recorregut?nom=Aina>.
+
+## Instal·lació amb Docker
+
+Composer ha d'estar instal·lat abans del build perquè Sail aporta el runtime:
+
+```bash
+cp .env.example .env
+composer install
+php artisan key:generate
+touch database/database.sqlite
+docker compose up -d --build laravel.test
+docker compose exec laravel.test php artisan migrate:fresh --seed
+```
+
+Aplicació: <http://localhost:8086/>. Per parar-la: `docker compose down`.
+
+## Portada del producte
+
+`ProjecteController` renderitza `/projecte` sense consultar dades ni simular
+funcionalitat. La pantalla explica el propòsit de La Roda, el sistema de tokens,
+els dos casos d'ús, el pas de PHP base a capes Laravel i el full de ruta inicial.
+El seu botó tècnic enllaça amb `/recorregut`.
+
+## Usuaris demo
+
+`php artisan migrate:fresh --seed` recrea estos comptes:
+
+| Nom | Correu | Contrasenya | Saldo inicial |
+| --- | --- | --- | --- |
+| Aina | `aina@example.test` | `demo-password` | 3 |
+| Biel | `biel@example.test` | `demo-password` | 2 |
+| Carla | `carla@example.test` | `demo-password` | 1 |
+
+Són dades didàctiques, no secrets ni comptes personals.
+
+## Casos d'ús
+
+### Publicar un servici
+
+Inicia sessió, obri `/serveis/nou` i envia títol, descripció, categoria i
+duració. `StoreServeiRequest` valida, `CalculadoraCostServei` assigna el cost i
+Eloquent guarda el servici de la persona autenticada. Una duració de 241 minuts
+permet comprovar l'error visible.
+
+### Gestionar un intercanvi
+
+Sol·licita un servici d'una altra persona. La petició queda pendent sense moure
+tokens. L'oferent inicia sessió i el completa; `GestionaIntercanvis` transferix
+els tokens i canvia l'estat dins d'una transacció. Un altre membre rep 403 per
+la policy.
+
+## Mapa del codi
+
+| Capa | Peces principals | Responsabilitat |
+| --- | --- | --- |
+| Rutes | `routes/web.php` | URLs, noms i middleware `guest`/`auth` |
+| HTTP | `app/Http/Controllers/` | coordinar entrada, operació i resposta |
+| Validació | `app/Http/Requests/StoreServeiRequest.php` | regles i missatges del formulari |
+| Domini | `app/Services/` | cost i cicle transaccional de l'intercanvi |
+| Autorització | `app/Policies/IntercanviPolicy.php` | només l'oferent pot completar |
+| Persistència | `app/Models/`, `database/migrations/` | relacions, esquema i consultes Eloquent |
+| Dades demo | `database/seeders/`, `database/factories/` | escenari reproduïble i dades de prova |
+| Presentació | `resources/views/` | HTML Blade escapat i formularis CSRF |
+| Verificació | `tests/Feature/`, `tests/Unit/` | fluxos, errors, seguretat i regressió |
+
+## Proves i format
+
+```bash
+php artisan migrate:fresh --seed
+php artisan test --compact
+vendor/bin/pint --dirty --format agent
+```
+
+PHPUnit usa SQLite en memòria, de manera que la suite no modifica la BBDD de
+desenvolupament.
+
+## Demo, decisions i continuïtat
+
+El [tancament R3M7](https://github.com/batoi-dwes-2026/microreptes-c-igomis/blob/0c9f06dbdcb201ff755e55226c4a1c938b219b7e/docs/r3m7.md) conté el guió complet, les decisions,
+l'estat migrat/pendent i el backlog d'R4. El primer recurs candidat per a R4 és
+`GET /api/v1/serveis`; encara no està implementat.
+
+La ruta `/recorregut` es conserva com a evidència inicial d'R3M1 i no participa
+en els dos casos d'ús finals.
