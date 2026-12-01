@@ -5,49 +5,78 @@ presentació pròpia, catàleg server-rendered, publicació de servicis, cicle
 transaccional dels intercanvis, autenticació de sessió i autorització de
 l'oferent.
 
-## Requisits
+## Arrencada amb Laravel Sail
 
-- PHP 8.3 o superior i Composer, o Docker amb el complement Compose;
-- MySQL 8.4 i extensió `pdo_mysql` quan s'executa localment.
+Necessites Docker en marxa amb el complement Compose i Bash (Linux, macOS o
+Windows amb WSL2). No cal instal·lar PHP, Composer ni Node en l'ordinador.
+Els estils es publiquen directament des de `public/`, sense compilar assets.
 
-No cal instal·lar Node ni compilar assets: els estils didàctics es publiquen des
-de `public/`.
+```bash
+git clone https://github.com/batoi-dwes-2026/la-roda.git
+cd la-roda
+cp .env.example .env
+```
 
-## Instal·lació local
+La primera vegada, instal·la les dependències (inclòs Sail) amb Composer dins
+d'un contenidor PHP 8.4. Executa l'ordre des de la carpeta del projecte:
+
+```bash
+docker run --rm \
+    --user "$(id -u):$(id -g)" \
+    -e COMPOSER_HOME=/tmp/composer \
+    -v "$(pwd):/var/www/html" \
+    -w /var/www/html \
+    laravelsail/php84-composer:latest \
+    composer install --no-interaction
+```
+
+Després arranca Sail i prepara l'aplicació:
+
+```bash
+./vendor/bin/sail up -d --build --wait
+./vendor/bin/sail artisan key:generate --no-interaction
+./vendor/bin/sail artisan migrate --seed --no-interaction
+```
+
+Genera la clau només en la instal·lació inicial; conserva-la entre arrencades.
+Si ja tens PHP 8.4 i Composer locals, pots substituir el contenidor inicial per
+`composer install --no-interaction`.
+
+Aplicació: <http://localhost:8086/>. La presentació està en
+<http://localhost:8086/projecte> i el recorregut tècnic en
+<http://localhost:8086/recorregut?nom=Aina>.
+
+Per a les arrencades següents, consultar els registres i parar els contenidors:
+
+```bash
+./vendor/bin/sail up -d
+./vendor/bin/sail logs -f laravel.test
+./vendor/bin/sail down
+```
+
+La configuració usa [Laravel Sail](https://laravel.com/framework/docs/sail),
+PHP 8.4, MySQL 8.4 i Mailpit. El servici Laravel espera que MySQL estiga
+preparat abans d'arrancar. El volum `sail-mysql` conserva les dades;
+`./vendor/bin/sail down --volumes` també les elimina.
+
+Pots ajustar `APP_PORT`, `FORWARD_DB_PORT`, `FORWARD_MAILPIT_PORT` i
+`FORWARD_MAILPIT_DASHBOARD_PORT` en `.env` si hi ha ports ocupats. Dins de
+Docker, mantín `DB_HOST=mysql`, `DB_PORT=3306` i `MAIL_HOST=mailpit`.
+Les credencials d'exemple són només per a desenvolupament local.
+
+## Instal·lació local alternativa
+
+Requerix PHP 8.4, Composer, MySQL 8.4 i l'extensió `pdo_mysql`.
 
 ```bash
 cp .env.example .env
-composer install
-php artisan key:generate
+composer install --no-interaction
+php artisan key:generate --no-interaction
 # Configura DB_HOST=127.0.0.1 en .env i crea les bases la_roda i testing.
 # Assigna a DB_USERNAME i DB_PASSWORD un usuari amb permisos sobre les dos.
 php artisan migrate --seed --no-interaction
-php artisan serve --host=0.0.0.0 --port=8086
+php artisan serve --host=127.0.0.1 --port=8086
 ```
-
-Aplicació: <http://localhost:8086/>. La portada de producte incorporada en R3M1
-es manté en <http://localhost:8086/projecte> i el recorregut tècnic en
-<http://localhost:8086/recorregut?nom=Aina>.
-
-## Instal·lació amb Docker
-
-Composer ha d'estar instal·lat abans del build perquè Sail aporta el runtime.
-La configuració seguix [Laravel Sail](https://laravel.com/framework/docs/sail#mysql):
-MySQL 8.4, host `mysql`, base `la_roda` i base de proves `testing`.
-
-```bash
-cp .env.example .env
-composer install
-php artisan key:generate
-docker compose up -d --build --wait
-docker compose exec laravel.test php artisan migrate --seed --no-interaction
-```
-
-Aplicació: <http://localhost:8086/>. Per parar-la: `docker compose down`.
-El volum `sail-mysql` conserva les dades entre arrencades. El servici Laravel
-espera que MySQL estiga disponible abans d’arrancar. `FORWARD_DB_PORT` permet
-canviar el port local de MySQL si el 3306 ja està ocupat; dins de Docker
-`DB_PORT` continua sent 3306. Les credencials d’exemple són només per a ús local.
 
 ## Correu de desenvolupament amb Mailpit
 
@@ -68,8 +97,8 @@ MAIL_PASSWORD=null
 ```
 
 ```bash
-docker compose up -d mailpit
-docker compose exec laravel.test php artisan config:clear
+./vendor/bin/sail up -d mailpit
+./vendor/bin/sail artisan config:clear
 ```
 
 Per executar PHP fora de Docker, usa `MAIL_HOST=127.0.0.1` i el port local
@@ -86,7 +115,8 @@ El seu botó tècnic enllaça amb `/recorregut`.
 
 ## Usuaris demo
 
-`php artisan migrate:fresh --seed` recrea estos comptes:
+`./vendor/bin/sail artisan migrate --seed --no-interaction` crea els comptes demo
+en una base inicial:
 
 | Nom | Correu | Contrasenya | Saldo inicial |
 | --- | --- | --- | --- |
@@ -128,22 +158,18 @@ la policy.
 
 ## Proves i format
 
+Amb els contenidors de Sail en marxa:
+
 ```bash
-php artisan migrate:fresh --seed
-php artisan test --compact
-vendor/bin/pint --dirty --format agent
+./vendor/bin/sail test --compact
+./vendor/bin/sail pint --dirty --format agent
 ```
 
 PHPUnit usa MySQL amb la base separada `testing`, creada automàticament en
-la primera arrencada del volum de Sail. Per executar les proves amb Docker:
-
-```bash
-docker compose exec laravel.test php artisan test --compact
-```
-
-Les proves reconstruïxen només `testing`; no modifiquen `la_roda`. En una
-instal·lació local sense Sail, crea també `testing` i dona permisos al mateix
-usuari de `.env`.
+la primera arrencada del volum de Sail. Les proves reconstruïxen només
+`testing`; no modifiquen `la_roda`. En una instal·lació local sense Sail,
+crea també `testing`, dona permisos al mateix usuari de `.env` i executa
+`php artisan test --compact`.
 
 ## Demo, decisions i continuïtat
 
