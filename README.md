@@ -49,6 +49,34 @@ espera que MySQL estiga disponible abans d’arrancar. `FORWARD_DB_PORT` permet
 canviar el port local de MySQL si el 3306 ja està ocupat; dins de Docker
 `DB_PORT` continua sent 3306. Les credencials d’exemple són només per a ús local.
 
+## Correu de desenvolupament amb Mailpit
+
+Docker Compose inclou Mailpit. Laravel envia per SMTP a `mailpit:1025`, sense
+usuari ni contrasenya. Pots revisar els correus en <http://localhost:8025>.
+En completar un intercanvi, l’avís per a la persona sol·licitant apareix en
+esta bústia de desenvolupament.
+
+Si ja tens un `.env` anterior, actualitza estes variables i buida la configuració:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+```
+
+```bash
+docker compose up -d mailpit
+docker compose exec laravel.test php artisan config:clear
+```
+
+Per executar PHP fora de Docker, usa `MAIL_HOST=127.0.0.1` i el port local
+`FORWARD_MAILPIT_PORT` (1025 per defecte). `FORWARD_MAILPIT_DASHBOARD_PORT`
+permet canviar el port web si el 8025 està ocupat. Els correus capturats no
+s’envien als destinataris reals. Les proves continuen usant el transport `array`.
+
 ## Portada del producte
 
 `ProjecteController` renderitza `/projecte` sense consultar dades ni simular

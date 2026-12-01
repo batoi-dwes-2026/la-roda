@@ -17,6 +17,8 @@ services:
             XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
             IGNITION_LOCAL_SITES_PATH: '${PWD}'
         depends_on:
+            mailpit:
+                condition: service_started
             mysql:
                 condition: service_healthy
         volumes:
@@ -40,6 +42,11 @@ services:
             timeout: 5s
             retries: 20
             start_period: 30s
+    mailpit:
+        image: 'axllent/mailpit:latest'
+        ports:
+            - '127.0.0.1:${FORWARD_MAILPIT_PORT:-1025}:1025'
+            - '127.0.0.1:${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
 volumes:
     sail-mysql:
         driver: local
