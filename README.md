@@ -8,7 +8,7 @@ l'oferent.
 ## Requisits
 
 - PHP 8.3 o superior i Composer, o Docker amb el complement Compose;
-- extensió SQLite quan s'executa localment.
+- MySQL 8.4 i extensió `pdo_mysql` quan s'executa localment.
 
 No cal instal·lar Node ni compilar assets: els estils didàctics es publiquen des
 de `public/`.
@@ -19,8 +19,9 @@ de `public/`.
 cp .env.example .env
 composer install
 php artisan key:generate
-touch database/database.sqlite
-php artisan migrate:fresh --seed
+# Configura DB_HOST=127.0.0.1 en .env i crea les bases la_roda i testing.
+# Assigna a DB_USERNAME i DB_PASSWORD un usuari amb permisos sobre les dos.
+php artisan migrate --seed --no-interaction
 php artisan serve --host=0.0.0.0 --port=8086
 ```
 
@@ -30,18 +31,23 @@ es manté en <http://localhost:8086/projecte> i el recorregut tècnic en
 
 ## Instal·lació amb Docker
 
-Composer ha d'estar instal·lat abans del build perquè Sail aporta el runtime:
+Composer ha d'estar instal·lat abans del build perquè Sail aporta el runtime.
+La configuració seguix [Laravel Sail](https://laravel.com/framework/docs/sail#mysql):
+MySQL 8.4, host `mysql`, base `la_roda` i base de proves `testing`.
 
 ```bash
 cp .env.example .env
 composer install
 php artisan key:generate
-touch database/database.sqlite
-docker compose up -d --build laravel.test
-docker compose exec laravel.test php artisan migrate:fresh --seed
+docker compose up -d --build --wait
+docker compose exec laravel.test php artisan migrate --seed --no-interaction
 ```
 
 Aplicació: <http://localhost:8086/>. Per parar-la: `docker compose down`.
+El volum `sail-mysql` conserva les dades entre arrencades. El servici Laravel
+espera que MySQL estiga disponible abans d’arrancar. `FORWARD_DB_PORT` permet
+canviar el port local de MySQL si el 3306 ja està ocupat; dins de Docker
+`DB_PORT` continua sent 3306. Les credencials d’exemple són només per a ús local.
 
 ## Portada del producte
 
@@ -100,8 +106,16 @@ php artisan test --compact
 vendor/bin/pint --dirty --format agent
 ```
 
-PHPUnit usa SQLite en memòria, de manera que la suite no modifica la BBDD de
-desenvolupament.
+PHPUnit usa MySQL amb la base separada `testing`, creada automàticament en
+la primera arrencada del volum de Sail. Per executar les proves amb Docker:
+
+```bash
+docker compose exec laravel.test php artisan test --compact
+```
+
+Les proves reconstruïxen només `testing`; no modifiquen `la_roda`. En una
+instal·lació local sense Sail, crea també `testing` i dona permisos al mateix
+usuari de `.env`.
 
 ## Demo, decisions i continuïtat
 
