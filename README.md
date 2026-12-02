@@ -11,6 +11,34 @@ Necessites Docker en marxa amb el complement Compose i Bash (Linux, macOS o
 Windows amb WSL2). No cal instal·lar PHP, Composer ni Node en l'ordinador.
 Els estils es publiquen directament des de `public/`, sense compilar assets.
 
+En Linux, si tens Docker Desktop i Docker Engine local instal·lats, comprova
+el context abans d'instal·lar les dependències:
+
+```bash
+docker context show
+docker --context default info
+```
+
+Si la segona ordre confirma que Docker Engine local està disponible, usa'l
+també per a Composer i Sail:
+
+```bash
+docker context use default
+```
+
+Esta és també la configuració recomanada per
+[Sail amb Docker Desktop en Linux](https://laravel.com/framework/docs/sail#installation-and-setup).
+Si amb `desktop-linux` apareixen els errors `detected dubious ownership` i
+`vendor does not exist and could not be created`, el canvi al motor local pot
+resoldre el mapatge de permisos del volum. Afegir només `safe.directory` no
+resol la falta de permisos per crear `vendor`.
+
+Els dos motors tenen contenidors, imatges i volums separats: en canviar de
+context no es traslladen les dades. Si `docker --context default info` falla,
+cal arrancar o configurar Docker Engine local abans d'usar eixe context.
+Esta indicació és específica de Linux; en macOS i Windows continua amb Docker
+Desktop.
+
 ```bash
 git clone https://github.com/batoi-dwes-2026/la-roda.git
 cd la-roda
@@ -34,9 +62,18 @@ Després arranca Sail i prepara l'aplicació:
 
 ```bash
 ./vendor/bin/sail up -d --build --wait
+docker compose exec --user root laravel.test chown -R sail:sail storage bootstrap/cache
 ./vendor/bin/sail artisan key:generate --no-interaction
 ./vendor/bin/sail artisan migrate --seed --no-interaction
 ```
+
+El pas `chown` dona a l'usuari `sail`, que executa PHP dins del contenidor,
+permís per escriure en `storage` i `bootstrap/cache`. Executa'l abans de les
+ordres Artisan i d'obrir l'aplicació, especialment si el volum apareix com a
+propietat de `root` amb Docker Desktop. Evita així l'error
+`tempnam(): file created in the system's temporary directory` en compilar les
+vistes. Si l'error reapareix després de recrear els contenidors o restaurar
+fitxers, torna a executar este pas amb Sail en marxa.
 
 Genera la clau només en la instal·lació inicial; conserva-la entre arrencades.
 Si ja tens PHP 8.4 i Composer locals, pots substituir el contenidor inicial per
