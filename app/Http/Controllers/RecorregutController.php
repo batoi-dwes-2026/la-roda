@@ -14,7 +14,7 @@ class RecorregutController extends Controller
             'nom' => ['sometimes', 'string', 'max:80'],
         ]);
 
-        $nom = $validated['nom'] ?? 'alumnat';
+        $nom = $validated['nom'] ?? __('alumnat');
 
         return view('recorregut', [
             'resposta' => $recorregutService->generarResposta($nom),

@@ -24,7 +24,7 @@ class GestionaServeis
     public function eliminar(Servei $servei): void
     {
         if ($servei->intercanvis()->exists()) {
-            throw new DomainException('No pots eliminar un servici que ja té intercanvis.');
+            throw new DomainException(__('No pots eliminar un servici que ja té intercanvis.'));
         }
 
         $servei->delete();

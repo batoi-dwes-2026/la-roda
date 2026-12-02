@@ -20,7 +20,7 @@ class IntercanviController extends Controller
         try {
             $gestionaIntercanvis->sollicitar($servei, $request->user());
 
-            return back()->with('status', 'Sol·licitud creada. Els tokens es transferiran en completar el servici.');
+            return back()->with('status', __('Sol·licitud creada. Els tokens es transferiran en completar el servici.'));
         } catch (DomainException $exception) {
             return back()->with('error', $exception->getMessage());
         }
@@ -36,7 +36,7 @@ class IntercanviController extends Controller
         try {
             $gestionaIntercanvis->completar($intercanvi, $request->user());
 
-            return back()->with('status', 'Servici completat i tokens transferits.');
+            return back()->with('status', __('Servici completat i tokens transferits.'));
         } catch (DomainException $exception) {
             return back()->with('error', $exception->getMessage());
         }

@@ -1,35 +1,36 @@
 <!doctype html>
-@php($idiomaFormulari = request()->routeIs('serveis.create') ? app()->getLocale() : 'ca')
-<html lang="ca">
+@php($idiomaFormulari = app()->getLocale())
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title lang="{{ $idiomaFormulari }}">@yield('title', 'La Roda · Banc del Temps')</title>
+    <title lang="{{ $idiomaFormulari }}">@yield('title', __('La Roda · Banc del Temps'))</title>
     <link rel="stylesheet" href="{{ asset('styles.css') }}">
 </head>
 <body>
     <header class="capcalera">
         <a class="marca" href="{{ route('cataleg') }}">
             <span aria-hidden="true">↻</span>
-            <span><strong>La Roda</strong><small>Banc del Temps</small></span>
+            <span><strong>La Roda</strong><small>{{ __('Banc del Temps') }}</small></span>
         </a>
         <nav>
-            <a href="{{ route('cataleg') }}">Catàleg</a>
+            <a href="{{ route('cataleg') }}">{{ __('Catàleg') }}</a>
             @auth
-                <a href="{{ route('serveis.create') }}">Oferir un servici</a>
+                <a href="{{ route('serveis.create') }}">{{ __('Oferir un servici') }}</a>
                 <form method="post" action="{{ route('logout') }}">
                     @csrf
-                    <button class="enllac-boto" type="submit">Tancar sessió</button>
+                    <button class="enllac-boto" type="submit">{{ __('Tancar sessió') }}</button>
                 </form>
             @else
-                <a href="{{ route('login') }}">Iniciar sessió</a>
+                <a href="{{ route('login') }}">{{ __('Iniciar sessió') }}</a>
             @endauth
+            <x-selector-idioma />
         </nav>
     </header>
 
     <main>
         @if (session('status'))
-            <p class="missatge missatge-correcte" role="status" lang="{{ session('status_locale', 'ca') }}">{{ session('status') }}</p>
+            <p class="missatge missatge-correcte" role="status" lang="{{ app()->getLocale() }}">{{ session('status') }}</p>
         @endif
 
         @if (session('error'))
@@ -51,7 +52,7 @@
     </main>
 
     <footer>
-        <p>La Roda · reconstrucció Laravel del projecte R2</p>
+        <p>{{ __('La Roda · reconstrucció Laravel del projecte R2') }}</p>
     </footer>
 </body>
 </html>

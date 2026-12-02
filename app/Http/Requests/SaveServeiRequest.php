@@ -42,7 +42,7 @@ class SaveServeiRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        $idioma = $this->routeIs('serveis.store') ? app()->getLocale() : 'ca';
+        $idioma = app()->getLocale();
 
         return __('serveis.validacio', locale: $idioma);
     }

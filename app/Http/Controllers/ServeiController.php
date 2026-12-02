@@ -67,7 +67,7 @@ class ServeiController extends Controller
 
         return redirect()
             ->route('cataleg')
-            ->with('status', 'El servici s’ha actualitzat correctament.');
+            ->with('status', __('El servici s’ha actualitzat correctament.'));
     }
 
     public function destroy(
@@ -81,7 +81,7 @@ class ServeiController extends Controller
 
             return redirect()
                 ->route('cataleg')
-                ->with('status', 'El servici s’ha eliminat correctament.');
+                ->with('status', __('El servici s’ha eliminat correctament.'));
         } catch (DomainException $exception) {
             return back()->with('error', $exception->getMessage());
         }

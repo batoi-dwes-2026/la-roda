@@ -12,7 +12,7 @@ class AvisIntercanviCompletat extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Intercanvi completat');
+        return new Envelope(subject: __('Intercanvi completat'));
     }
 
     public function content(): Content

@@ -1,7 +1,7 @@
 @props([
     'action',
     'categories',
-    'idioma' => 'ca',
+    'idioma' => app()->getLocale(),
     'method' => 'POST',
     'servei' => null,
     'submitLabel',

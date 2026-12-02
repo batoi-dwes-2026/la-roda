@@ -17,19 +17,19 @@ class GestionaIntercanvis
     public function sollicitar(Servei $servei, User $sollicitant): Intercanvi
     {
         if (! $servei->actiu) {
-            throw new DomainException('El servici no està disponible.');
+            throw new DomainException(__('El servici no està disponible.'));
         }
 
         if ($servei->user_id === $sollicitant->id) {
-            throw new DomainException('No pots sol·licitar el teu propi servici.');
+            throw new DomainException(__('No pots sol·licitar el teu propi servici.'));
         }
 
         if ($sollicitant->saldo_tokens < $servei->cost_tokens) {
-            throw new DomainException('No tens prou tokens per a este servici.');
+            throw new DomainException(__('No tens prou tokens per a este servici.'));
         }
 
         if ($servei->intercanvis()->whereBelongsTo($sollicitant, 'sollicitant')->exists()) {
-            throw new DomainException('Ja havies sol·licitat este servici.');
+            throw new DomainException(__('Ja havies sol·licitat este servici.'));
         }
 
         return $servei->intercanvis()->create([
@@ -49,11 +49,11 @@ class GestionaIntercanvis
                 ->findOrFail($intercanvi->id);
 
             if ($intercanviBloquejat->estat !== 'pendent') {
-                throw new DomainException('L’intercanvi no està pendent.');
+                throw new DomainException(__('L’intercanvi no està pendent.'));
             }
 
             if ($intercanviBloquejat->servei->user_id !== $membreActual->id) {
-                throw new DomainException('Només qui oferix el servici pot completar-lo.');
+                throw new DomainException(__('Només qui oferix el servici pot completar-lo.'));
             }
 
             $cost = $intercanviBloquejat->servei->cost_tokens;
@@ -63,7 +63,7 @@ class GestionaIntercanvis
                 ->decrement('saldo_tokens', $cost);
 
             if ($tokensRestats !== 1) {
-                throw new DomainException('La persona sol·licitant ja no té prou tokens.');
+                throw new DomainException(__('La persona sol·licitant ja no té prou tokens.'));
             }
 
             User::query()->whereKey($membreActual->id)->increment('saldo_tokens', $cost);

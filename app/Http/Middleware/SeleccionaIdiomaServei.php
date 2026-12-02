@@ -23,12 +23,18 @@ class SeleccionaIdiomaServei
             $sessio->put('idioma_serveis', $idiomaSollicitat);
         }
 
+        $preferencia = $sessio->get('idioma_serveis', $request->cookie('idioma', 'ca'));
+        $idioma = in_array($preferencia, ['ca', 'es'], true) ? $preferencia : 'ca';
         $idiomaAnterior = App::currentLocale();
 
-        App::setLocale($sessio->get('idioma_serveis', 'ca'));
+        App::setLocale($idioma);
 
         try {
-            return $next($request);
+            $response = $next($request);
+            $response->headers->set('Content-Language', $idioma);
+            $response->headers->setCookie(cookie('idioma', $idioma, 525600));
+
+            return $response;
         } finally {
             App::setLocale($idiomaAnterior);
         }
