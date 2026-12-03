@@ -1,3 +1,5 @@
+{{-- El controlador aporta servicis i intercanvis; Blade genera les targetes i accions.
+    Les comprovacions de permisos de la vista adapten la interfície; el servidor també les aplica. --}}
 @extends('layouts.app')
 
 @section('title', __('Catàleg · La Roda'))

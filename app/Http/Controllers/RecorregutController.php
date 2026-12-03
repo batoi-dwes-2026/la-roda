@@ -6,6 +6,10 @@ use App\Services\RecorregutService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
+/**
+ * Exemple del recorregut petició → validació → servici → vista. Laravel injecta
+ * Request i RecorregutService quan executa esta acció.
+ */
 class RecorregutController extends Controller
 {
     public function __invoke(Request $request, RecorregutService $recorregutService): View

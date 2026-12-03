@@ -9,6 +9,10 @@ use App\Policies\ServeiPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
+/**
+ * Connecta els models amb les seues policies en arrancar l’aplicació.
+ * Així Gate sap quina classe ha de consultar per autoritzar cada acció.
+ */
 class AppServiceProvider extends ServiceProvider
 {
     /**

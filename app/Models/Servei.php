@@ -9,6 +9,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Representa una fila de la taula serveis. Fillable limita els camps assignables
+ * en bloc; oferent() i intercanvis() permeten navegar per les relacions.
+ */
 #[Fillable(['titol', 'descripcio', 'categoria', 'duracio_minuts', 'cost_tokens', 'actiu'])]
 class Servei extends Model
 {

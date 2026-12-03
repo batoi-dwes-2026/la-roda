@@ -2,6 +2,10 @@
 
 namespace App\Services;
 
+/**
+ * Regla de preus compartida per la creació i l’edició: 1 token fins a 60 minuts,
+ * 2 fins a 120 i 3 per a la resta de duracions permeses pel formulari.
+ */
 class CalculadoraCostServei
 {
     /**

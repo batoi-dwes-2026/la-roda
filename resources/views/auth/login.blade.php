@@ -1,3 +1,5 @@
+{{-- El formulari envia les credencials a Fortify. @csrf protegix la petició
+    i els errors de validació tornen amb la sessió a esta vista. --}}
 @extends('layouts.app')
 
 @section('title', __('Iniciar sessió · La Roda'))

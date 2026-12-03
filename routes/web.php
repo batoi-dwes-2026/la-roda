@@ -7,6 +7,12 @@ use App\Http\Controllers\RecorregutController;
 use App\Http\Controllers\ServeiController;
 use Illuminate\Support\Facades\Route;
 
+/**
+ * Mapa d’entrada HTTP: cada ruta associa un verb i una URL amb un controlador.
+ * name() dona un identificador per generar enllaços sense escriure la URL a mà.
+ * El grup auth exigix iniciar sessió; les policies comproven després la propietat.
+ * {servei} i {intercanvi} es resolen automàticament als models corresponents.
+ */
 Route::get('/', CatalegController::class)->name('cataleg');
 Route::get('/projecte', ProjecteController::class)->name('projecte');
 

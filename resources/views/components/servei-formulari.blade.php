@@ -1,3 +1,5 @@
+{{-- Component compartit per crear i editar. Les props reben la configuració de la vista.
+    old() recupera les dades rebutjades per la validació abans d’usar les del model. --}}
 @props([
     'action',
     'categories',
@@ -8,6 +10,7 @@
 ])
 
 <form method="post" action="{{ $action }}" {{ $attributes->merge(['class' => 'formulari']) }}>
+    {{-- HTML envia POST; @method indica a Laravel si l’acció real és PUT, per exemple. --}}
     @csrf
     @if ($method !== 'POST')
         @method($method)

@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Relaciona un servici amb qui el demana. Comença pendent i, en completar-se,
+ * conserva la data; els tokens es mouen en GestionaIntercanvis.
+ */
 #[Fillable(['sollicitant_id', 'estat', 'completat_at'])]
 class Intercanvi extends Model
 {

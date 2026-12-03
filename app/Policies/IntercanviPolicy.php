@@ -5,6 +5,9 @@ namespace App\Policies;
 use App\Models\Intercanvi;
 use App\Models\User;
 
+/**
+ * Regla d’autorització que Gate consulta abans de completar un intercanvi.
+ */
 class IntercanviPolicy
 {
     /**

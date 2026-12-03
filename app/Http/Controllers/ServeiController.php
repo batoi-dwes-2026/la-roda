@@ -11,6 +11,10 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 
+/**
+ * Coordina la creació, edició i eliminació de servicis. SaveServeiRequest valida
+ * les dades; Gate comprova els permisos i els servicis apliquen les regles del negoci.
+ */
 class ServeiController extends Controller
 {
     public function create(): View

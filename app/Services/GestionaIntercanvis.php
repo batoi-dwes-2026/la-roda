@@ -9,6 +9,10 @@ use App\Models\User;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Gestiona el cicle de l’intercanvi. Sol·licitar no reserva tokens: el saldo es
+ * comprova de nou en completar. La transacció desfà tots els canvis si hi ha error.
+ */
 class GestionaIntercanvis
 {
     /**
@@ -39,6 +43,9 @@ class GestionaIntercanvis
 
     /**
      * Completa l'intercanvi i transferix els tokens com una única operació.
+     * lockForUpdate impedix completar simultàniament el mateix intercanvi.
+     * El decrement condicionat al saldo evita gastar tokens que ja no estan disponibles.
+     * L’esdeveniment es publica després del commit gràcies al seu contracte.
      */
     public function completar(Intercanvi $intercanvi, User $membreActual): Intercanvi
     {

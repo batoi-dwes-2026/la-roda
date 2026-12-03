@@ -1,3 +1,5 @@
+{{-- Estructura comuna: les pàgines filles omplin title i content amb @section.
+    @auth adapta la navegació a la sessió; route() genera URL i __() traduïx textos. --}}
 <!doctype html>
 @php($idiomaFormulari = app()->getLocale())
 <html lang="{{ app()->getLocale() }}">

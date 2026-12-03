@@ -9,6 +9,10 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
 
+/**
+ * Configura l’entrada amb Fortify: vista del formulari i límit d’intents
+ * per combinació de correu i IP per frenar intents repetits.
+ */
 class FortifyServiceProvider extends ServiceProvider
 {
     /**

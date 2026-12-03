@@ -10,6 +10,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
+/**
+ * Rep les accions sobre intercanvis i delega les regles en GestionaIntercanvis.
+ * Els errors de domini tornen a la pàgina anterior com a missatges per a la persona.
+ */
 class IntercanviController extends Controller
 {
     public function store(

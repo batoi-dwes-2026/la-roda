@@ -7,6 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Envolta cada petició web per seleccionar l’idioma: paràmetre lang, sessió
+ * i cookie. finally restaura l’idioma anterior fins i tot si es produïx un error.
+ */
 class SeleccionaIdiomaServei
 {
     /**

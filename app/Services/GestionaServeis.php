@@ -5,6 +5,10 @@ namespace App\Services;
 use App\Models\Servei;
 use DomainException;
 
+/**
+ * Agrupa les regles d’actualització i eliminació, separades de les respostes HTTP.
+ * La calculadora arriba pel constructor mitjançant la injecció de dependències.
+ */
 class GestionaServeis
 {
     public function __construct(private CalculadoraCostServei $calculadoraCost) {}
