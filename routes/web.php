@@ -17,6 +17,21 @@ Route::get('/', CatalegController::class)->name('cataleg');
 Route::get('/projecte', ProjecteController::class)->name('projecte');
 
 Route::middleware('auth')->group(function (): void {
+    /*
+     * Alternativa didàctica: resource agrupa les accions CRUD d’un controlador.
+     * only() selecciona les accions existents: no tenim index() ni show().
+     * parameters() fixa {servei} perquè coincidisca amb el model del controlador.
+     * Els noms continuen sent serveis.create, serveis.store, etc.
+     *
+     * Route::resource('serveis', ServeiController::class)
+     *     ->only(['create', 'store', 'edit', 'update', 'destroy'])
+     *     ->parameters(['serveis' => 'servei']);
+     *
+     * Per activar-la, substituiríem les cinc rutes de servicis de baix.
+     * Per defecte generaria /serveis/create i /serveis/{servei}/edit,
+     * en lloc de /serveis/nou i /serveis/{servei}/editar; update admetria PUT i PATCH.
+     * Les dos rutes d’intercanvis continuarien definides per separat.
+     */
     Route::get('/serveis/nou', [ServeiController::class, 'create'])->name('serveis.create');
     Route::post('/serveis', [ServeiController::class, 'store'])->name('serveis.store');
     Route::get('/serveis/{servei}/editar', [ServeiController::class, 'edit'])->name('serveis.edit');
